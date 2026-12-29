@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>سما لينا إحنا الاتنين</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <section id="lockScreen" class="screen active">
+    <h1>في سما معمولة<br>لينا إحنا الاتنين</h1>
+    <div class="moon">🌙</div>
+    <input id="passInput" type="password" inputmode="numeric" placeholder="الباسورد" />
+    <button class="btn" id="unlockBtn">افتح السما</button>
+    <div class="error" id="errorMsg"></div>
+  </section>
+
+  <section id="skyScreen" class="screen">
+    <h2>نوّر نجومنا</h2>
+    <div class="counter" id="counter">0 من 10</div>
+    <div class="heart-stage" id="heartStage"></div>
+    <div class="memory-card" id="memoryCard">
+      <img id="memoryImg" src="" alt="صورة من ذكرياتنا" />
+    </div>
+    <div class="quote" id="quote">اضغط على السما علشان تنوّر أول نجمة ✨</div>
+    <div class="hint" id="hint">اضغط في أي مكان على القلب</div>
+    <div class="finale" id="finale">
+      <div style="font-size:1.3rem;font-weight:700;">من بين كل النجوم، اخترتك إنت ❤️</div>
+      <div>سنة 2027 لينا سوا؟</div>
+      <div class="choices">
+        <button class="btn" data-choice="أكيد">أكيد</button>
+        <button class="btn" data-choice="طبعًا">طبعًا</button>
+      </div>
+      <div id="reply"></div>
+    </div>
+  </section>
+
+  <script src="script.js"></script>
+</body>
+</html>

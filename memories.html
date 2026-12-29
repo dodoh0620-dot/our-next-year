@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>بحبك بكل اللغات</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .rose-wrap {
+      width: 100%;
+      max-width: 460px;
+      margin: 0 auto 16px;
+      border-radius: 18px;
+      overflow: hidden;
+      background: #05040c;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+    #roseCanvas { display: block; width: 100%; height: auto; }
+    .lang-pill {
+      display: inline-block;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(255, 126, 179, 0.18);
+      color: #ffe6f0;
+      margin-bottom: 12px;
+    }
+    .back-link { display: inline-block; text-decoration: none; margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <main class="screen active">
+    <section class="card">
+      <h1>بحبك بكل اللغات</h1>
+      <div class="rose-wrap">
+        <canvas id="roseCanvas" width="460" height="540"></canvas>
+      </div>
+      <div class="lang-pill" id="currentLang">I love you — English</div><br>
+      <button class="btn" id="replayBtn" type="button">إعادة الرسم</button><br>
+      <a class="btn back-link" href="index.html">ارجع للنجوم</a>
+    </section>
+  </main>
+
+  <script>
+    const phrases = [
+      { text: "أحبك", lang: "العربية" },
+      { text: "I love you", lang: "English" },
+      { text: "Je t'aime", lang: "Français" },
+      { text: "Te amo", lang: "Español" },
+      { text: "Ti amo", lang: "Italiano" },
+      { text: "Ich liebe dich", lang: "Deutsch" },
+      { text: "Eu te amo", lang: "Português" },
+      { text: "사랑해", lang: "한국어" },
+      { text: "愛してる", lang: "日本語" },
+      { text: "我爱你", lang: "中文" },
+      { text: "Я тебя люблю", lang: "Русский" },
+      { text: "मैं तुमसे प्यार करता हूँ", lang: "हिन्दी" },
+      { text: "আমি তোমাকে ভালোবাসি", lang: "বাংলা" },
+      { text: "Seni seviyorum", lang: "Türkçe" },
+      { text: "Kocham cię", lang: "Polski" },
+      { text: "Σ' αγαπώ", lang: "Ελληνικά" }
+    ];
+
+    const canvas = document.getElementById("roseCanvas");
+    const ctx = canvas.getContext("2d");
+    const langLabel = document.getElementById("currentLang");
+
+    // توليد نقاط الوردة (بتلات + قلب الزهرة + ساق + ورق)
+    const particles = [];
+    const total = 1400;
+
+    for (let i = 0; i < total; i++) {
+      const p = phrases[i % phrases.length];
+      let x, y, color, size, alpha;
+
+      if (i < 980) {
+        // بتلات الوردة
+        const angle = i * 2.39996; // زاوية ذهبية لتوزيع طبيعي
+        const radius = Math.sqrt(i / 980) * 145;
+        const petalWave = Math.sin(angle * 5) * 14;
+        x = 230 + (radius + petalWave) * Math.cos(angle);
+        y = 205 + (radius * 0.86 + petalWave * 0.6) * Math.sin(angle);
+        const shade = 62 + (i % 24);
+        color = `hsla(${336 + (i % 24)}, 92%, ${shade}%, 0.92)`;
+        size = 8 + (i % 6);
+        alpha = 0.88;
+      } else if (i < 1260) {
+        // الساق
+        const t = (i - 980) / 280;
+        x = 230 + Math.sin(t * Math.PI * 2) * 10 + (Math.random() - 0.5) * 26;
+        y = 275 + t * 235;
+        color = `hsla(${138 + (i % 18)}, 65%, ${45 + (i % 18)}%, 0.9)`;
+        size = 8 + (i % 5);
+        alpha = 0.85;
+      } else {
+        // ورقتان على الساق
+        const isLeft = i % 2 === 0;
+        const t = (i - 1260) / 140;
+        const dir = isLeft ? -1 : 1;
+        x = 230 + dir * (22 + t * 72);
+        y = 375 + Math.sin(t * Math.PI) * -36 + (Math.random() - 0.5) * 22;
+        color = `hsla(${134 + (i % 16)}, 62%, 52%, 0.9)`;
+        size = 8 + (i % 4);
+        alpha = 0.82;
+      }
+
+      particles.push({ x, y, text: p.text, lang: p.lang, color, size, alpha });
+    }
+
+    let animId = null;
+    let startTime = 0;
+
+    function render(now) {
+      if (!startTime) startTime = now;
+      const elapsed = (now - startTime) / 1000;
+
+      // حركة زووم مشابهة للفيديو
+      const cycle = (elapsed % 9) / 9; // دورة 9 ثواني
+      const zoom = cycle < 0.55
+        ? 0.65 + (cycle / 0.55) * 1.35      // تقريب تدريجي
+        : 2.0 - ((cycle - 0.55) / 0.45) * 1.35; // إبعاد تدريجي
+
+      const revealCount = Math.min(particles.length, Math.floor(elapsed * 260));
+
+      ctx.fillStyle = "#05040c";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.save();
+      ctx.translate(canvas.width / 2, 245);
+      ctx.scale(zoom, zoom);
+      ctx.translate(-230, -245);
+
+      for (let i = 0; i < revealCount; i++) {
+        const item = particles[i];
+        ctx.globalAlpha = item.alpha;
+        ctx.fillStyle = item.color;
+        ctx.font = `600 ${item.size}px system-ui, sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(item.text, item.x, item.y);
+      }
+
+      ctx.restore();
+      ctx.globalAlpha = 1;
+
+      const activePhrase = phrases[Math.floor(elapsed * 2.2) % phrases.length];
+      langLabel.textContent = `${activePhrase.text} — ${activePhrase.lang}`;
+
+      animId = requestAnimationFrame(render);
+    }
+
+    function replay() {
+      cancelAnimationFrame(animId);
+      startTime = 0;
+      animId = requestAnimationFrame(render);
+    }
+
+    document.getElementById("replayBtn").addEventListener("click", replay);
+    replay();
+  </script>
+</body>
+</html>
